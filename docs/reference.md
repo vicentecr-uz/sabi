@@ -11,6 +11,10 @@ See the [Sabi documentation](https://sabi.vicentecr.uz/introduction) for the Int
 
 Add `stable-input` to keep an eligible native text, search, url, tel or password input at a stable width for password-manager controls. This mode applies only when the input is a direct child, has no following element siblings, and any prefix leaves at least a third of the field width for the input. The browser scrolls the input itself and its edges still fade. Fields with a suffix or a prefix that leaves too little room keep the default behavior.
 
+### Inline password-manager controls
+
+Sabi’s default layout grows the native input as you type. Inline password-manager buttons can move or overlap the text when they anchor to that input. This was observed with NordPass. Other extensions may behave differently.
+
 Text-like inputs (text, search, url, tel, password) are enhanced. A password, or any field masked with `-webkit-text-security`, is measured from the browser's own dots, so its value is never copied into the page; a show-password toggle that switches the type is followed. Fields whose caret can't be read (`type="email"`, `number`) stay a plain input: see [Email and number fields](#email-and-number-fields). Sabi also follows an input that a framework replaces.
 
 Call `sync()` on the element after changes Sabi can't observe, such as a font swap on the input itself.
