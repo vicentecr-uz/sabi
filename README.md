@@ -38,6 +38,8 @@ import { Sabi } from 'sabi-input/react';
 </label>
 ```
 
+Use `--sabi-edge-gutter` to adjust horizontal spacing. Sabi protects its gutter padding from page-wide CSS resets. See the [styling reference](docs/reference.md#styling).
+
 ## Submitting affixes
 
 Add `submit-prefix` or `submit-suffix` to include that side in form data. Both are off by default.
