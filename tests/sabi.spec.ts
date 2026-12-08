@@ -118,6 +118,9 @@ const LINE_END = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
 // Cmd+arrow jumps visually, so in right-to-left text the start is Cmd+→.
 const RTL_LINE_START = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'Home';
 const RTL_LINE_END = process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'End';
+// Word jumps are Option+arrow on macOS and Ctrl+arrow elsewhere.
+const WORD_LEFT = process.platform === 'darwin' ? 'Alt+ArrowLeft' : 'Control+ArrowLeft';
+const WORD_RIGHT = process.platform === 'darwin' ? 'Alt+ArrowRight' : 'Control+ArrowRight';
 
 // Where the browser actually draws the caret: its first column in a screenshot, with the
 // caret painted red, or null if it isn't clearly drawn (missing, or faded out). Checks
@@ -189,7 +192,7 @@ test('typing at the end keeps the caret clear of the fade', async ({ page }) => 
   }
 });
 
-for (const key of ['ArrowLeft', 'Alt+ArrowLeft']) {
+for (const key of ['ArrowLeft', WORD_LEFT]) {
   test(`${key} never paints the caret under a fade`, async ({ page }) => {
     await focusAt(page, 'plain', 'end');
     let presses = 0;
@@ -228,7 +231,7 @@ test('a caret scrolled into a fade stays drawn until the fully faded edge', asyn
 });
 
 // WebKit centres a caret it scrolls into view; every other jump should stop at the edge.
-for (const [key, from, edge] of [['Alt+ArrowRight', 'start', 'right'], ['Alt+ArrowLeft', 'end', 'left']] as const) {
+for (const [key, from, edge] of [[WORD_RIGHT, 'start', 'right'], [WORD_LEFT, 'end', 'left']] as const) {
   test(`${key} scrolls only as far as the caret needs`, async ({ page }) => {
     await focusAt(page, 'plain', from);
     let previous = await page.locator('#plain').evaluate((host) => host.scrollLeft);
@@ -637,7 +640,7 @@ test.describe('right-to-left', () => {
 
   // Where runs of each direction meet, the caret's place on screen stops following its
   // place in the text; measuring the text before it would put the caret somewhere else.
-  for (const [key, from] of [['ArrowLeft', 'start'], ['ArrowRight', 'end'], ['Alt+ArrowLeft', 'start'], ['Alt+ArrowRight', 'end']] as const) {
+  for (const [key, from] of [['ArrowLeft', 'start'], ['ArrowRight', 'end'], [WORD_LEFT, 'start'], [WORD_RIGHT, 'end']] as const) {
     test(`${key} across mixed-direction text never paints the caret under a fade`, async ({ page }) => {
       await focusAt(page, 'mixed', from);
       const caret = () => page.locator('#mixed input').evaluate((input: HTMLInputElement) => input.selectionStart);
@@ -651,7 +654,7 @@ test.describe('right-to-left', () => {
         unchanged = now === previous ? unchanged + 1 : 0;
         previous = now;
       }
-      expect(presses).toBeGreaterThan(key.startsWith('Alt') ? 8 : 60);
+      expect(presses).toBeGreaterThan(key.includes('+') ? 8 : 60);
     });
   }
 
@@ -674,7 +677,7 @@ test.describe('right-to-left', () => {
 
   test('word jumps across mixed-direction text keep the drawn caret in view', async ({ page, browserName }) => {
     test.skip(browserName === 'firefox', 'headless Firefox paints no caret into screenshots');
-    for (const [key, from] of [['Alt+ArrowLeft', 'start'], ['Alt+ArrowRight', 'end']] as const) {
+    for (const [key, from] of [[WORD_LEFT, 'start'], [WORD_RIGHT, 'end']] as const) {
       await focusAt(page, 'mixed', from);
       let previous = -1;
       for (let presses = 0; presses < 30; presses++) {
