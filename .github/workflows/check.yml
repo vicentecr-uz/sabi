@@ -18,4 +18,7 @@ jobs:
       # Lint, typecheck (which builds the package) and the browser-free tests.
       - run: bun run check
       - run: bun x playwright install --with-deps chromium
+      # Ubuntu 23.10+ blocks the unprivileged user namespaces Chromium's sandbox needs;
+      # allow them so the tests keep chromiumSandbox: true.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: bun x playwright test --project chromium
