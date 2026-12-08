@@ -2,6 +2,7 @@
 
 ```bash
 bun install
+bun run check        # lint, type-check and the browser-free tests; runs before every push and in CI
 bun run test         # type-check, then Playwright in Chromium, Firefox and WebKit
 bun run test:watch   # the same tests in visible, slowed-down browsers
 bun run fixtures     # the test pages at localhost:4173 and localhost:4173/react
